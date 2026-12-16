@@ -45,7 +45,7 @@ input, select {
 }
 .result h2 { margin:0 0 15px; font-size:20px; }
 .value {
-  font-size:28px;
+  font-size:27px;
   font-weight:700;
   text-align:center;
   margin:8px 0 18px;
@@ -77,7 +77,13 @@ button {
 <div class="app">
 
 <h1>Alkohol & Körning</h1>
-<div class="subtitle">Beräkna mängden intagen alkohol</div>
+<div class="subtitle">Alkoholintag och kroppsvikt</div>
+
+<label for="profil">Beräkningsprofil</label>
+<select id="profil">
+  <option value="Man">Man</option>
+  <option value="Kvinna">Kvinna</option>
+</select>
 
 <label for="start">Start dricka</label>
 <input type="time" id="start">
@@ -110,7 +116,7 @@ button {
        placeholder="Ange vikt">
 
 <div class="result">
-  <h2>Beräknat resultat</h2>
+  <h2>Beräknat alkoholintag</h2>
 
   <div class="small">Ren alkohol i drycken</div>
   <div class="value" id="gram">– gram</div>
@@ -118,20 +124,27 @@ button {
   <div class="small">Mängd ren alkohol</div>
   <div class="value" id="ml">– ml</div>
 
-  <div class="small">Ren alkohol i förhållande till kroppsvikt</div>
+  <div class="small">Alkohol i förhållande till kroppsvikt</div>
   <div class="value" id="kvot">– g/kg</div>
+
+  <div class="small" id="tidInfo">
+    Ange start- och sluttid för drickandet.
+  </div>
 </div>
 
 <div class="warning">
   <h2>⚠ Klar att köra?</h2>
-  <strong>Det går inte att avgöra med denna kalkylator.</strong>
+  <strong>Appen kan inte avgöra när du är körklar.</strong>
   <p>
-  Beräkningen mäter inte alkoholhalten i blodet och kan
-  inte förutsäga när alkoholen är borta ur kroppen.
-  Kroppsvikt och dricktid räcker inte för en säker bedömning.
+  Kroppsvikt, könsprofil, alkoholmängd och dricktid
+  räcker inte för att fastställa faktisk promille eller
+  körförmåga.
   </p>
-  <strong>Kör inte efter att ha druckit alkohol.
-  Använd inte en beräkning som klartecken att köra.</strong>
+  <p>
+  Använd aldrig beräkningen som klartecken att köra.
+  Efter alkoholintag ska du avstå från att köra.
+  Vid osäkerhet – låt bilen stå.
+  </p>
 </div>
 
 <button onclick="aterstall()">Nollställ</button>
@@ -193,20 +206,33 @@ function visa(gram, ml, kvot) {
 
   document.getElementById("kvot").textContent =
     kvot === "-" ? "- g/kg" : kvot + " g/kg";
-}
 
-document.querySelectorAll("input").forEach(el => {
-  el.addEventListener("input", berakna);
-});
+  const start = document.getElementById("start").value;
+  const slut = document.getElementById("slut").value;
+  const info = document.getElementById("tidInfo");
+
+  if (start && slut) {
+    info.textContent = "Registrerad drickperiod: " +
+      start + " – " + slut;
+  } else {
+    info.textContent = "Ange start- och sluttid för drickandet.";
+  }
+}
 
 function aterstall() {
   document.querySelectorAll("input").forEach(el => {
     el.value = "";
   });
-  document.getElementById("typ").selectedIndex = 0;
+  document.getElementById("profil").selectedIndex = 0;
+  typ.selectedIndex = 0;
   customBox.style.display = "none";
   berakna();
 }
+
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", berakna);
+  el.addEventListener("change", berakna);
+});
 
 berakna();
 </script>
