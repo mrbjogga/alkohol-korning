@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alkohol & Körning</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 18px;
+  background: #f1f3f6;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #222;
+}
+.app {
+  max-width: 480px;
+  margin: 15px auto;
+  padding: 24px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 5px 25px #00000012;
+}
+h1 { text-align: center; font-size: 27px; }
+.subtitle { text-align:center; color:#666; margin-bottom:25px; }
+label {
+  display:block;
+  font-weight:600;
+  margin:17px 0 7px;
+}
+input, select {
+  width:100%;
+  padding:14px;
+  border:1px solid #ccc;
+  border-radius:11px;
+  font-size:18px;
+  background:white;
+}
+.result {
+  margin-top:25px;
+  padding:20px;
+  background:#edf4ff;
+  border-radius:15px;
+}
+.result h2 { margin:0 0 15px; font-size:20px; }
+.value {
+  font-size:28px;
+  font-weight:700;
+  text-align:center;
+  margin:8px 0 18px;
+}
+.small { color:#666; font-size:14px; text-align:center; }
+.warning {
+  margin-top:20px;
+  padding:18px;
+  border-radius:14px;
+  background:#fff0e8;
+  border:1px solid #efc5ae;
+  line-height:1.5;
+}
+.warning h2 { font-size:19px; margin:0 0 8px; }
+button {
+  width:100%;
+  margin-top:20px;
+  padding:14px;
+  border:0;
+  border-radius:11px;
+  background:#333;
+  color:white;
+  font-size:17px;
+  font-weight:600;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<h1>Alkohol & Körning</h1>
+<div class="subtitle">Beräkna mängden intagen alkohol</div>
+
+<label for="start">Start dricka</label>
+<input type="time" id="start">
+
+<label for="slut">Slut dricka</label>
+<input type="time" id="slut">
+
+<label for="typ">Typ av dryck</label>
+<select id="typ">
+  <option value="5.2">Öl – 5,2 %</option>
+  <option value="3.5">Folköl – 3,5 %</option>
+  <option value="12">Vin – 12 %</option>
+  <option value="13">Vin – 13 %</option>
+  <option value="40">Sprit – 40 %</option>
+  <option value="custom">Egen alkoholhalt</option>
+</select>
+
+<div id="customBox" style="display:none">
+  <label for="custom">Alkoholhalt (%)</label>
+  <input type="text" inputmode="decimal" id="custom"
+         placeholder="Exempelvis 7,5">
+</div>
+
+<label for="mangd">Mängd dryck (ml)</label>
+<input type="text" inputmode="decimal" id="mangd"
+       placeholder="Exempelvis 500">
+
+<label for="vikt">Kroppsvikt (kg)</label>
+<input type="text" inputmode="decimal" id="vikt"
+       placeholder="Ange vikt">
+
+<div class="result">
+  <h2>Beräknat resultat</h2>
+
+  <div class="small">Ren alkohol i drycken</div>
+  <div class="value" id="gram">– gram</div>
+
+  <div class="small">Mängd ren alkohol</div>
+  <div class="value" id="ml">– ml</div>
+
+  <div class="small">Ren alkohol i förhållande till kroppsvikt</div>
+  <div class="value" id="kvot">– g/kg</div>
+</div>
+
+<div class="warning">
+  <h2>⚠ Klar att köra?</h2>
+  <strong>Det går inte att avgöra med denna kalkylator.</strong>
+  <p>
+  Beräkningen mäter inte alkoholhalten i blodet och kan
+  inte förutsäga när alkoholen är borta ur kroppen.
+  Kroppsvikt och dricktid räcker inte för en säker bedömning.
+  </p>
+  <strong>Kör inte efter att ha druckit alkohol.
+  Använd inte en beräkning som klartecken att köra.</strong>
+</div>
+
+<button onclick="aterstall()">Nollställ</button>
+
+</div>
+
+<script>
+const typ = document.getElementById("typ");
+const customBox = document.getElementById("customBox");
+
+typ.addEventListener("change", function() {
+  customBox.style.display =
+    typ.value === "custom" ? "block" : "none";
+  berakna();
+});
+
+function tal(id) {
+  const v = document.getElementById(id).value
+    .replace(",", ".").trim();
+  return v === "" ? NaN : Number(v);
+}
+
+function format(n) {
+  return n.toLocaleString("sv-SE", {
+    maximumFractionDigits: 2
+  });
+}
+
+function berakna() {
+  const mangd = tal("mangd");
+  const vikt = tal("vikt");
+  const procent = typ.value === "custom"
+    ? tal("custom") : Number(typ.value);
+
+  if (
+    !Number.isFinite(mangd) || mangd <= 0 ||
+    !Number.isFinite(procent) || procent <= 0 ||
+    procent > 100
+  ) {
+    visa("-", "-", "-");
+    return;
+  }
+
+  const alkoholMl = mangd * procent / 100;
+  const alkoholGram = alkoholMl * 0.789;
+
+  const kvot = Number.isFinite(vikt) && vikt > 0
+    ? format(alkoholGram / vikt) : "-";
+
+  visa(format(alkoholGram), format(alkoholMl), kvot);
+}
+
+function visa(gram, ml, kvot) {
+  document.getElementById("gram").textContent =
+    gram === "-" ? "- gram" : gram + " gram";
+
+  document.getElementById("ml").textContent =
+    ml === "-" ? "- ml" : ml + " ml";
+
+  document.getElementById("kvot").textContent =
+    kvot === "-" ? "- g/kg" : kvot + " g/kg";
+}
+
+document.querySelectorAll("input").forEach(el => {
+  el.addEventListener("input", berakna);
+});
+
+function aterstall() {
+  document.querySelectorAll("input").forEach(el => {
+    el.value = "";
+  });
+  document.getElementById("typ").selectedIndex = 0;
+  customBox.style.display = "none";
+  berakna();
+}
+
+berakna();
+</script>
+</body>
+</html>
